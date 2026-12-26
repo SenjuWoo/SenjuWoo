@@ -13,6 +13,9 @@ const FONT_FILES = {
   body: 'node_modules/@fontsource/exo-2/files/exo-2-latin-500-normal.woff',
   bodyBold: 'node_modules/@fontsource/exo-2/files/exo-2-latin-700-normal.woff',
 };
+// opentype.js 1.x did not read Exo 2's kerning (GPOS extension lookups) and the kit was
+// drawn that way; 2.x reads it, so only Orbitron is kerned to keep the lettering as it is.
+const KERNED = new Set(['display', 'displayMed']);
 const cache = {};
 function font(name) {
   if (!cache[name]) {
@@ -35,7 +38,7 @@ export function outline(text, { face = 'display', size = 48, tracking = 0 } = {}
     d += g.getPath(x, capH, size).toPathData(2);
     x += g.advanceWidth * scale;
     if (i < glyphs.length - 1) {
-      x += f.getKerningValue(g, glyphs[i + 1]) * scale + tracking * size;
+      x += (KERNED.has(face) ? f.getKerningValue(g, glyphs[i + 1]) * scale : 0) + tracking * size;
     }
   });
   return { d, width: x, height: capH };
